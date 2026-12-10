@@ -215,39 +215,12 @@ object DonatesManager {
     private suspend fun loadLocalDonateList(context: Context) =
         loadLocalList(context, FILE_NAME, verifiedUserIds)
 
-    fun checkAllDonatedAccounts(): Boolean {
-        for (i in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
-            val userConfig = AccountInstance.getInstance(i).userConfig
-            val currentUser = userConfig?.currentUser
-            val userId = currentUser?.id ?: 0L
-
-            if (userConfig != null && userConfig.isClientActivated && userId != 0L) {
-                if (didUserDonate(userId)) {
-                    if (CherrygramCoreConfig.isDevBuild()) println("Account's ID is in the list: $userId")
-                    return true
-                } else {
-                    if (CherrygramCoreConfig.isDevBuild()) println("Account's ID is not in the list: $userId")
-                }
-            }
-        }
-        return false
-    }
-
     fun didUserDonate(userId: Long): Boolean {
         synchronized(verifiedUserIds) {
             return verifiedUserIds.contains(userId) || didUserDonateForMarketplace(userId)
         }
     }
 
-    fun didUserDonate2(userId: Long): Boolean {
-        synchronized(verifiedUserIds) {
-            return verifiedUserIds.contains(userId)
-        }
-    }
-
-    fun didUserDonateForFeature() : Boolean {
-        return checkAllDonatedAccounts() || checkAllDonatedAccountsForMarketplace()
-    }
     /** Donates finish */
 
     /** Stars start */
@@ -261,25 +234,6 @@ object DonatesManager {
 
     private suspend fun loadLocalDonateListMarketplace(context: Context) =
         loadLocalList(context, FILE_NAME_MARKETPLACE, verifiedUserIdsMarketplace)
-
-    fun checkAllDonatedAccountsForMarketplace(): Boolean {
-        for (i in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
-            val userConfig = AccountInstance.getInstance(i).userConfig
-            val currentUser = userConfig?.currentUser
-            val userId = currentUser?.id ?: 0L
-
-            if (userConfig != null && userConfig.isClientActivated && userId != 0L) {
-                if (didUserDonateForMarketplace(userId)) {
-                    if (CherrygramCoreConfig.isDevBuild()) println("Account's ID is in the list: $userId")
-                    CherrygramCoreConfig.showNotifications = true
-                    return true
-                } else {
-                    if (CherrygramCoreConfig.isDevBuild()) println("Account's ID is not in the list: $userId")
-                }
-            }
-        }
-        return false
-    }
 
     fun didUserDonateForMarketplace(userId: Long): Boolean {
         synchronized(verifiedUserIdsMarketplace) {
@@ -466,25 +420,11 @@ object DonatesManager {
         return tonRateFinal
     }
 
-    fun getTonAmountForUsd(context: Context, usdPrice: Double, marketplace: Boolean): Double {
-        val rate = getTonUsdtRate(context) * 0.75
-        val amount = usdPrice / rate
-        return max(if (marketplace) 5.0 else 3.0, roundTo(amount, 2))
-    }
-
     fun roundTo(value: Double, decimals: Int): Double {
         val factor = 10.0.pow(decimals)
         return round(value * factor) / factor
     }
     /** USDT to TON converter end */
-
-    fun donatesCounter(type: Int) : Int {
-        return when (type) {
-            0 -> verifiedUserIds.size
-            1 -> verifiedUserIdsMarketplace.size
-            else -> verifiedUserIds.size + verifiedUserIdsMarketplace.size
-        }
-    }
 
     private fun canAccess(file: File): Boolean {
         val can = file.canRead() && file.canWrite()

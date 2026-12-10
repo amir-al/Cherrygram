@@ -423,40 +423,12 @@ Se uma correspondência for encontrada dentro do link, toda a mensagem será aut
     <string name="UP_Version">Versão</string>
     <string name="UP_Download">Transferir</string>
     <!--Updates Preferences-->
-    <!--Donations-->
     <string name="DP_EnjoyingUs">Aproveitando o Cherrygram?</string>
     <string name="DP_RateUs">Avalie-nos no Google Play!</string>
-    <string name="DP_DonatesMoreInfo">Quer ajudar o Cherrygram a crescer? Confira o **chat de suporte do Cherrygram.**</string>
-    <string name="DP_DonatesThanks">Obrigada pelo seu apoio! Você fez a Cherry feliz ❤️</string>
-    <string name="DP_DonateBadge">Faça uma doação e desbloqueie bônus</string>
-    <string name="DP_Donate_Desc">Ao doar $2 ou mais, você também receberá alguns brindes:</string>
-    <string name="DP_Donate_Badge_desc">1. **Distintivo Cherrygram** ao lado do seu nome.</string>
-    <string name="DP_Donate_MsgMenuCompactView_Desc">2. Visão compacta dos itens do **menu de mensagens**.</string>
-    <string name="DP_Donate_FoldersAtBottom_Desc">3. **Painel de pastas** na parte inferior da tela.</string>
-    <string name="DP_Donate_EpicBadge_desc">1. Um **emblema do Cherrygram épico** perto do seu nome.</string>
-    <string name="DP_Donate_GiftMarket_Desc">2. Botão \"**Mercado de Presentes**\" no menu lateral.</string>
-    <string name="DP_Donate_MessageFilter_Desc">3. Recurso \"**Filtro de mensagens**\".</string>
-    <string name="DP_Donate_MessageMenu_Desc">4. Menu de mensagens \"**estilo iOS**\".</string>
-    <string name="DP_Donate_Cheque">Envie uma confirmação de pagamento para **@arsLan** para receber bônus.</string>
-    <string name="DP_Donate_Terms">Antes de fazer uma doação, leia os **Termos de Doação**. Todas as doações são voluntárias e não reembolsáveis.</string>
-    <string name="DP_Donate_Counter_one">**%1$d** pessoa já apoiou o projeto e recebeu bônus.</string>
-    <string name="DP_Donate_Counter_few">**%1$d** pessoas já apoiaram o projeto e receberam bônus.</string>
-    <string name="DP_Donate_Counter_many">**%1$d** pessoas já apoiaram o projeto e receberam bônus.</string>
-    <string name="DP_Donate_Counter_other">**%1$d** pessoas já apoiaram o projeto e receberam bônus</string>
-    <string name="DP_Donate_Bulletin">**%s** apoiou o desenvolvimento do **Cherrygram**!</string>
-    <string name="DP_Support">Gosta do Cherrygram? Apoie!</string>
-    <string name="DP_SupportOptions">Opções de apoiamento</string>
     <string name="DP_CameraCutoutHeader">Capturas de tela da marca</string>
     <string name="DP_CameraCutout">Mostrar a logo do Cherrygram</string>
     <string name="DP_CameraCutoutDesc">Pode mostrar a logo do Cherrygram em baixo da sua câmara — Vai aparecer em capturas de tela.
     \nSe a logo **mostrar corretamente e ficar entre a área da sua câmara**, por favor deixe essa opção ativada.
     \nIsso ajuda a promover a ‘app’ e apoiar o projeto — Eu realmente agradeço! ❤️</string>
-    <string name="DP_Donate_Method_Int">Sistemas de pagamento internacionais</string>
-    <string name="DP_Donate_Method_Rus">Para residentes da Federação Russa</string>
-    <string name="DP_Donate_Method_Uzb">Para residentes do Uzbequistão</string>
-    <string name="DP_Donate_Method_Surname">Por favor, entre em contato com **@arsLan** caso o sistema de pagamento exija informações pessoais do destinatário.</string>
-    <string name="DP_Donate_Exclusive">Exclusivo para apoiadores</string>
-    <string name="DP_Donate_ExclusiveDesc">Apoie o projeto e desbloqueie todos os recursos.</string>
-    <!--Donations-->
     <!--Cherrygram screens-->
 </resources>
