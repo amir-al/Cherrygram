@@ -66,7 +66,6 @@ import uz.unnarsx.cherrygram.core.CherrygramLogger;
 import uz.unnarsx.cherrygram.core.configs.CherrygramAppearanceConfig;
 import uz.unnarsx.cherrygram.donates.BadgeHelper;
 import uz.unnarsx.cherrygram.donates.DonatesManager;
-import uz.unnarsx.cherrygram.preferences.CherrygramPreferencesNavigator;
 
 public class ProfileActivityHelper extends BaseController {
 
@@ -242,8 +241,6 @@ public class ProfileActivityHelper extends BaseController {
 
     public void showCherryUserInfo(BaseFragment baseFragment, long userID) {
         boolean isCGPremium = false; // cgPremium
-        boolean isDonated = DonatesManager.INSTANCE.didUserDonate2(userID);
-        boolean isDonatedForMarketplace = DonatesManager.INSTANCE.didUserDonateForMarketplace(userID);
         boolean hasCustomEmojiColor = BadgeHelper.Companion.hasCustomUserColor(userID);
         String customColor = BadgeHelper.Companion.getUserColorString(userID);
 
@@ -251,8 +248,6 @@ public class ProfileActivityHelper extends BaseController {
 
         StringBuilder sb = new StringBuilder();
         sb.append("isCherryPremium: ").append(isCGPremium)
-                .append("\nisDonated: ").append(isDonated)
-                .append("\nisDonatedForMarketplace: ").append(isDonatedForMarketplace)
                 .append("\n\nhasCustomEmojiColor: ").append(hasCustomEmojiColor);
 
         if (customColor != null && hasCustomEmojiColor) {
@@ -306,9 +301,6 @@ public class ProfileActivityHelper extends BaseController {
     /** Options finish */
 
     /** Badges start */
-    private HintView2 donatorHint;
-    private int donatorHintBackgroundColor;
-    private Boolean donatorHintVisible;
 
     public void checkCherrygramBadges(
             ProfileActivity profileActivity,
@@ -326,82 +318,9 @@ public class ProfileActivityHelper extends BaseController {
             nameTextView.setRightDrawable2(profileActivity.getEmojiStatusDrawable(emojiDocumentId, false, BadgeHelper.hasCherrygramStatusParticles(user), 22));
             nameTextView.setRightDrawableInside(true);
 
-            nameTextView.setRightDrawable2OnClick(v -> {
-                TLRPC.Document document = AnimatedEmojiDrawable.findDocument(currentAccount, emojiDocumentId);
-                SpannableStringBuilder stringBuilder = new SpannableStringBuilder(AndroidUtilities.replaceTags(formatString(R.string.DP_Donate_Bulletin, UserObject.getUserName(user))));
-
-                BulletinFactory.of(profileActivity).createDonatesBulletin(
-                        document,
-                        stringBuilder,
-                        getString(R.string.LearnMore),
-                        Bulletin.DURATION_PROLONG,
-                        () -> CherrygramPreferencesNavigator.INSTANCE.createDonate(profileActivity)
-                ).show();
-                showDonatorHint(
-                        profileActivity,
-                        nameTextView,
-                        peerColor,
-                        avatarContainer2,
-                        extraHeight,
-                        currentExpanAnimatorFracture,
-                        expandAnimatorValues,
-                        user
-                );
-            });
         }
     }
 
-    private void showDonatorHint(
-            BaseFragment fragment,
-            SimpleTextView nameTextView,
-            MessagesController.PeerColor peerColor,
-            FrameLayout avatarContainer2,
-            float extraHeight,
-            float currentExpanAnimatorFracture,
-            float[] expandAnimatorValues,
-            TLRPC.User user
-    ) {
-        if (user == null) return;
-        if (avatarContainer2 == null) return;
-        if (donatorHint != null) donatorHint.hide();
-
-        SpannableStringBuilder stringBuilder = new SpannableStringBuilder(
-                AndroidUtilities.replaceTags(
-                        formatString(R.string.DP_Donate_Bulletin, UserObject.getUserName(user))
-                )
-        );
-
-        donatorHintVisible = null;
-        donatorHint = new HintView2(fragment.getContext(), HintView2.DIRECTION_BOTTOM);
-        if (CherrygramAppearanceConfig.INSTANCE.getProfileBackgroundColor()) {
-            donatorHintBackgroundColor = peerColor != null && peerColor.getBgColor1(Theme.isCurrentThemeDark()) != peerColor.getBgColor2(Theme.isCurrentThemeDark()) ? peerColor.getBgColor1(Theme.isCurrentThemeDark()) : fragment.getThemedColor(Theme.key_undo_background);
-        } else {
-            donatorHintBackgroundColor = fragment.getThemedColor(Theme.key_undo_background);
-        }
-        donatorHint.setPadding(dp(4), 0, dp(4), dp(2));
-        donatorHint.setFlicker(.66f, Theme.multAlpha(11922687 | 0xFF000000, 0.5f));
-        avatarContainer2.addView(donatorHint, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 24));
-        donatorHint.setTextSize(10f);
-        donatorHint.setText(stringBuilder);
-        donatorHint.setDuration(-1);
-        donatorHint.setInnerPadding(6, 3, 6, 3);
-        donatorHint.setArrowSize(4, 2.66f);
-        donatorHint.setRoundingWithCornerEffect(false);
-        donatorHint.setRounding(16);
-        donatorHint.show();
-        donatorHint.setOnClickListener(v -> CherrygramPreferencesNavigator.INSTANCE.createDonate(fragment));
-        if (extraHeight < dp(82)) {
-            donatorHintVisible = false;
-            donatorHint.setAlpha(0.0f);
-        }
-        updateDonatorHint(
-                nameTextView,
-                extraHeight,
-                currentExpanAnimatorFracture,
-                expandAnimatorValues
-        );
-        AndroidUtilities.runOnUIThread(donatorHint::hide, 5500);
-    }
 
     public void updateDonatorHint(
             SimpleTextView nameTextView,
@@ -409,30 +328,6 @@ public class ProfileActivityHelper extends BaseController {
             float currentExpanAnimatorFracture,
             float[] expandAnimatorValues
     ) {
-        if (donatorHint == null) return;
-
-        final Drawable cherrygramStatus = nameTextView.getRightDrawable2();
-        final float statusCenterX;
-        if (cherrygramStatus != null && !cherrygramStatus.getBounds().isEmpty()) {
-            statusCenterX = cherrygramStatus.getBounds().exactCenterX();
-        } else {
-            statusCenterX = nameTextView.getTextWidth() + dp(12);
-        }
-
-        donatorHint.setJointPx(
-                0,
-                -donatorHint.getPaddingLeft()
-                        + nameTextView.getX()
-                        + statusCenterX * nameTextView.getScaleX()
-        );
-
-        final float expanded = AndroidUtilities.lerp(expandAnimatorValues, currentExpanAnimatorFracture);
-        donatorHint.setTranslationY(-donatorHint.getPaddingBottom() + nameTextView.getY() - dp(24) + lerp(dp(6), -dp(12), expanded));
-        donatorHint.setBgColor(ColorUtils.blendARGB(donatorHintBackgroundColor, 0x50000000, expanded));
-        final boolean visible = extraHeight >= dp(82);
-        if (donatorHintVisible == null || donatorHintVisible != visible) {
-            donatorHint.animate().alpha((donatorHintVisible = visible) ? 1.0f : 0.0f).setInterpolator(CubicBezierInterpolator.EASE_OUT).setDuration(200).start();
-        }
     }
     /** Badges finish */
 

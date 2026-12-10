@@ -87,7 +87,6 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
     private LinearLayout footerView;
     private TextView websiteView;
     private TextView policyView;
-    private TextView donateView;
 
     @Override
     public boolean onFragmentCreate() {
@@ -259,12 +258,6 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
 
         footerView.addView(footerLinks, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 16, 14, 16, 0));
 
-        donateView = createFooterLink(context, R.drawable.msg2_reactions2, getString(R.string.DP_Support),
-                () -> CherrygramPreferencesNavigator.INSTANCE.createDonate(this, true), null);
-        if (getConnectionsManager().isTestBackend()) {
-            donateView.setVisibility(View.GONE);
-        }
-        footerView.addView(donateView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36, Gravity.CENTER_HORIZONTAL, 16, 8, 16, 0));
 
         updateCommunity(false);
         getChatWithFallback(Constants.Cherrygram_Support, Constants.CG_CHAT_USERNAME,
@@ -326,7 +319,6 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
             headerView.update();
             setFooterLinkColor(websiteView, headerView.getAccentTextColor());
             setFooterLinkColor(policyView, headerView.getAccentTextColor());
-            setFooterLinkColor(donateView, headerView.getAccentTextColor());
         }
     }
 

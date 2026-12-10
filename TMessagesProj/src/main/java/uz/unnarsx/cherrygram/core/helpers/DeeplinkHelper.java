@@ -71,9 +71,7 @@ public class DeeplinkHelper {
             case DeepLinksRepo.CG_ADS -> {
                 fragment = CherrygramPreferencesNavigator.INSTANCE.createADS(hostFragment);
             }
-            case DeepLinksRepo.CG_Alternative_Support -> {
-                fragment = CherrygramPreferencesNavigator.INSTANCE.createAlternativeSupport(hostFragment);
-            }
+
             case DeepLinksRepo.CG_Appearance -> {
                 fragment = CherrygramPreferencesNavigator.INSTANCE.createAppearance(hostFragment);
             }
@@ -95,12 +93,8 @@ public class DeeplinkHelper {
             case DeepLinksRepo.CG_Debug -> {
                 fragment = CherrygramPreferencesNavigator.INSTANCE.createDebug(hostFragment);
             }
-            case DeepLinksRepo.CG_Support, "cg_support", "cg_donate", "cg_donates", "cg_badge" -> {
-                fragment = CherrygramPreferencesNavigator.INSTANCE.createDonate(hostFragment);
-            }
-            case DeepLinksRepo.CG_Support_Force, "cg_support_force", "cg_donate_force", "cg_donates_force", "cg_support_f", "cg_badge_force" -> {
-                fragment = CherrygramPreferencesNavigator.INSTANCE.createDonate(hostFragment, true);
-            }
+
+
             case DeepLinksRepo.CG_Stars -> {
                 if (CherrygramFirebaseConfig.INSTANCE.getAllowSafeStars()) {
                     CherrygramPreferencesNavigator.INSTANCE.createStars(hostFragment, null, null, -1);
@@ -176,7 +170,6 @@ public class DeeplinkHelper {
     public static class DeepLinksRepo {
         public static final String CG_ADS = "ads";
 
-        public static final String CG_Alternative_Support = "alternative_support";
 
         public static final String CG_Proxy = "proxy";
 
@@ -205,8 +198,6 @@ public class DeeplinkHelper {
 
         public static final String CG_Restart = "restart";
 
-        public static final String CG_Support = "support";
-        public static final String CG_Support_Force = "support_force";
         public static final String CG_Stars = "stars";
         public static final String CG_SafePay = "safePay";
         public static final String CG_Edify = "edify";
@@ -250,10 +241,7 @@ public class DeeplinkHelper {
                     CherrygramPreferencesNavigator.INSTANCE.createADS(fragment);
                     return;
                 }
-                case DeepLinksRepoDeprecated.CG_Alternative_Support -> {
-                    CherrygramPreferencesNavigator.INSTANCE.createAlternativeSupport(fragment);
-                    return;
-                }
+
                 case DeepLinksRepoDeprecated.CG_Appearance -> {
                     CherrygramPreferencesNavigator.INSTANCE.createAppearance(fragment);
                     return;
@@ -278,14 +266,8 @@ public class DeeplinkHelper {
                     CherrygramPreferencesNavigator.INSTANCE.createDebug(fragment);
                     return;
                 }
-                case DeepLinksRepoDeprecated.CG_Support, "cg_donate", "cg_donates", "cg_badge" -> {
-                    CherrygramPreferencesNavigator.INSTANCE.createDonate(fragment);
-                    return;
-                }
-                case DeepLinksRepoDeprecated.CG_Support_Force, "cg_donate_force", "cg_donates_force", "cg_support_f", "cg_badge_force" -> {
-                    CherrygramPreferencesNavigator.INSTANCE.createDonate(fragment, true);
-                    return;
-                }
+
+
                 case DeepLinksRepoDeprecated.CG_Stars -> {
                     if (CherrygramFirebaseConfig.INSTANCE.getAllowSafeStars()) {
                         CherrygramPreferencesNavigator.INSTANCE.createStars(fragment, null, null, -1);
@@ -372,7 +354,6 @@ public class DeeplinkHelper {
     public static class DeepLinksRepoDeprecated {
         public static final String CG_ADS = "cg_ads";
 
-        public static final String CG_Alternative_Support = "cg_alternative_support";
 
         public static final String CG_Proxy = "cg_proxy";
 
@@ -400,8 +381,6 @@ public class DeeplinkHelper {
 
         public static final String CG_Restart = "cg_restart";
 
-        public static final String CG_Support = "cg_support";
-        public static final String CG_Support_Force = "cg_support_force";
         public static final String CG_Stars = "cg_stars";
 
         public static final String CG_About = "cg_about";

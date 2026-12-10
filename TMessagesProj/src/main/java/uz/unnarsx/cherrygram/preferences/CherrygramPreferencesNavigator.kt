@@ -61,12 +61,6 @@ object CherrygramPreferencesNavigator {
     fun createPrivacy(fragment: BaseFragment): BaseFragment =
         PrivacyPreferencesEntry().also(fragment::presentFragment)
 
-    @JvmOverloads
-    fun createDonate(fragment: BaseFragment, force: Boolean = false): BaseFragment =
-        DonatesPreferencesEntry().forceShowDonates(force).also(fragment::presentFragment)
-
-    fun createAlternativeSupport(fragment: BaseFragment): BaseFragment =
-        AlternativeSupportScreen().also(fragment::presentFragment)
 
     fun createStars(fragment: BaseFragment, customTitle: String?, userName: String?, type: Int) = fragment.presentFragment(StarsIntroActivityCG(customTitle, userName, type))
 

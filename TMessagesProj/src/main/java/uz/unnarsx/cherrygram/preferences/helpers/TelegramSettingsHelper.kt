@@ -50,7 +50,6 @@ import uz.unnarsx.cherrygram.core.helpers.AppRestartHelper
 import uz.unnarsx.cherrygram.core.helpers.CGResourcesHelper
 import uz.unnarsx.cherrygram.core.helpers.DeeplinkHelper
 import uz.unnarsx.cherrygram.core.ui.mainTabs.MainTabsManager
-import uz.unnarsx.cherrygram.donates.DonatesManager
 import uz.unnarsx.cherrygram.helpers.ui.PopupHelper
 import uz.unnarsx.cherrygram.misc.CherrygramExtras
 import uz.unnarsx.cherrygram.misc.Constants
@@ -100,7 +99,7 @@ class TelegramSettingsHelper(
 
     fun updateOtherItem() {
         val gift = otherItemGift ?: return
-        val show = DonatesManager.canUseLocalFeatures()
+        val show = true
         gift.visibility = if (show) View.VISIBLE else View.GONE
         otherItemGiftGap?.visibility = if (show && fragment.messageMenuHelper.showGap()) View.VISIBLE else View.GONE
         gift.setText(
@@ -449,7 +448,7 @@ class TelegramSettingsHelper(
             )
         )
 
-        if (CherrygramAppearanceConfig.marketPlaceDrawerButton && DonatesManager.canUseLocalFeatures()) {
+        if (CherrygramAppearanceConfig.marketPlaceDrawerButton) {
             val giftsItem = SettingsActivity.SettingCell.Factory.of(
                 1394,
                 0xFFF38B31.toInt(), 0xFFE26314.toInt(),

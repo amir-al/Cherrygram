@@ -88,21 +88,13 @@ enum class BadgeHelper {
             if (userId == 0L) return defaultColor
             if (forceDonates) return DONATES.forTheme()
 
-            val isCGPremium = false; // cgPremium
-            val isDonated = DonatesManager.didUserDonateForMarketplace(userId)
 
             getUserColor(userId)?.let { uc ->
                 val color = if (Theme.isCurrentThemeDay()) uc.lightColor else uc.darkColor
                 CherrygramLogger.d { "UserID $userId: BadgeColorsManager color = ${color.toHexString()} (dynamic)" }
                 return color
             }
-
-            return when {
-                isCGPremium && isDonated -> DONATES.forTheme()
-                isCGPremium -> PREMIUM.forTheme()
-                isDonated -> DONATES.forTheme()
-                else -> defaultColor
-            }
+            return defaultColor
         }
 
         fun convertColor(color: String, alpha: Int = 255): Int {
@@ -128,7 +120,6 @@ enum class BadgeHelper {
             if (user == null) return 0L
             return when {
                 user.id == Constants.Cherrygram_Owner -> Constants.CHERRY_EMOJI_ID_VERIFIED_BRA
-                DonatesManager.didUserDonate(user.id) -> Constants.CHERRY_EMOJI_ID_VERIFIED
                 else -> 0L
             }
         }
@@ -137,7 +128,6 @@ enum class BadgeHelper {
         fun hasCherrygramStatusParticles(user: TLRPC.User?): Boolean {
             if (user == null || !LiteMode.isEnabled(LiteMode.FLAG_PARTICLES)) return false
             return user.id == Constants.Cherrygram_Owner
-                    || DonatesManager.didUserDonateForMarketplace(user.id)
         }
 
         @JvmStatic

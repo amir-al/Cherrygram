@@ -286,10 +286,6 @@ public class BaseCGPreferencesEntry extends UniversalFragment {
         CGBulletinCreator.INSTANCE.createRestartBulletin(this);
     }
 
-    protected void showDonateBulletin() {
-        CGBulletinCreator.INSTANCE.createRequireDonateBulletin(this);
-    }
-
     protected void showSuccessBulletin() {
         CGBulletinCreator.INSTANCE.createDebugSuccessBulletin(this);
     }

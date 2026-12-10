@@ -52,7 +52,6 @@ import uz.unnarsx.cherrygram.core.configs.CherrygramChatsConfig
 import uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig
 import uz.unnarsx.cherrygram.core.configs.CherrygramPrivacyConfig
 import uz.unnarsx.cherrygram.core.ui.mainTabs.MainTabsManager
-import uz.unnarsx.cherrygram.donates.DonatesManager
 import uz.unnarsx.cherrygram.helpers.CreateQRSheet
 import uz.unnarsx.cherrygram.helpers.QRCodeSheet
 import uz.unnarsx.cherrygram.misc.Constants
@@ -294,7 +293,7 @@ object CGChatMenuInjector {
     }
 
     fun injectGifts(io: ItemOptions, currentAccount: Int, context: Context) {
-        val available: Boolean = CherrygramAppearanceConfig.marketPlaceDrawerButton && DonatesManager.canUseLocalFeatures()
+        val available: Boolean = CherrygramAppearanceConfig.marketPlaceDrawerButton
 
         io.addGapIf(available)
 

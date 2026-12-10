@@ -42,7 +42,6 @@ import uz.unnarsx.cherrygram.core.CherrygramLogger;
 import uz.unnarsx.cherrygram.core.configs.CherrygramMessagesConfig;
 import uz.unnarsx.cherrygram.core.firebase.FirebaseAnalyticsHelper;
 import uz.unnarsx.cherrygram.core.helpers.DeeplinkHelper;
-import uz.unnarsx.cherrygram.donates.DonatesManager;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
 
 public class MessageFiltersPreferencesEntry extends BaseCGPreferencesEntry {
@@ -121,18 +120,16 @@ public class MessageFiltersPreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        boolean requireDonate = !DonatesManager.INSTANCE.canUseLocalFeatures();
 
         items.add(UItem.asHeader(getString(R.string.General)));
-        items.add(SettingsHelper.asSwitchCG(enableFilterRow, SettingsHelper.applyProSpan(getString(R.string.CP_Message_Filtering_Filter), getResourceProvider()), getString(R.string.CP_Message_Filtering_Filter_Desc))
+        items.add(SettingsHelper.asSwitchCG(enableFilterRow, getString(R.string.CP_Message_Filtering_Filter), getString(R.string.CP_Message_Filtering_Filter_Desc))
                 .setChecked(CherrygramMessagesConfig.INSTANCE.getEnableMsgFilters())
-                .setLocked(requireDonate)
                 .slug("enableMessageFilter")
         );
         outlineEditText = new OutlineEditText(getContext(), getResourceProvider());
         outlineEditText.setPadding(dp(16), dp(12), dp(16), dp(12));
         outlineEditText.setEnabled(CherrygramMessagesConfig.INSTANCE.getEnableMsgFilters(), null);
-        outlineEditText.getEditText().setEnabled(CherrygramMessagesConfig.INSTANCE.getEnableMsgFilters() && !requireDonate);
+        outlineEditText.getEditText().setEnabled(CherrygramMessagesConfig.INSTANCE.getEnableMsgFilters());
         outlineEditText.getEditText().addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
@@ -235,16 +232,9 @@ public class MessageFiltersPreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
-        boolean requireDonate = !DonatesManager.INSTANCE.canUseLocalFeatures();
 
         var holder = listView.findViewHolderForAdapterPosition(position);
         if (holder == null || !listView.adapter.isEnabled(holder)) {
-            return;
-        }
-        if (requireDonate) {
-            AndroidUtilities.shakeViewSpring(view);
-            BotWebViewVibrationEffect.APP_ERROR.vibrate();
-            showDonateBulletin();
             return;
         }
 

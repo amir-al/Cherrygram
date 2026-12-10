@@ -12,7 +12,6 @@ package uz.unnarsx.cherrygram.preferences;
 import static org.telegram.messenger.LocaleController.getString;
 
 import static uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper.applyNewSpan;
-import static uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper.applyProSpan;
 
 import android.os.Build;
 import android.view.View;
@@ -30,7 +29,6 @@ import uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig;
 import uz.unnarsx.cherrygram.core.configs.CherrygramMessagesConfig;
 import uz.unnarsx.cherrygram.core.firebase.FirebaseAnalyticsHelper;
 import uz.unnarsx.cherrygram.core.helpers.DeeplinkHelper;
-import uz.unnarsx.cherrygram.donates.DonatesManager;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
 
 public class MessageMenuPreferencesEntry extends BaseCGPreferencesEntry {
@@ -58,8 +56,6 @@ public class MessageMenuPreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        boolean requireDonate = !DonatesManager.INSTANCE.canUseLocalFeatures();
-        boolean requireDonate2 = !DonatesManager.INSTANCE.canUseLocalFeatures();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             items.add(UItem.asHeader(getString(R.string.AP_Header_Appearance)));
@@ -67,11 +63,10 @@ public class MessageMenuPreferencesEntry extends BaseCGPreferencesEntry {
                     SettingsHelper.asSwitchCG
                             (
                                     enableNewMessageMenuRow,
-                                    applyProSpan(getString(R.string.CP_BlurMessageMenu), getResourceProvider()),
+                                    getString(R.string.CP_BlurMessageMenu),
                                     getString(R.string.CP_BlurMessageMenu_Desc)
                             )
                     .setChecked(CherrygramMessagesConfig.INSTANCE.getBlurMessageMenuBackground())
-                    .setLocked(requireDonate)
                     .slug("iosMsgMenu")
             );
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -126,11 +121,10 @@ public class MessageMenuPreferencesEntry extends BaseCGPreferencesEntry {
                 SettingsHelper.asSwitchCG
                         (
                             messageMenuItemsCompactViewRow,
-                            applyProSpan(getString(R.string.CP_MessageMenuCompactLayout), getResourceProvider()),
+                            getString(R.string.CP_MessageMenuCompactLayout),
                             getString(R.string.CP_MessageMenuCompactLayout_Desc) + "\n\n" + getString(R.string.CP_MessageMenuCompactLayout_Dot)
                         )
                 .setChecked(CherrygramMessagesConfig.INSTANCE.getMsgMenuItemsCompactView())
-                .setLocked(requireDonate2)
                 .slug("compactMsgMenu")
         );
         items.add(UItem.asShadow(null));
@@ -138,22 +132,9 @@ public class MessageMenuPreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
-        boolean requireDonate;
-
-        if (item.id == messageMenuItemsCompactViewRow) {
-            requireDonate = !DonatesManager.INSTANCE.canUseLocalFeatures();
-        } else {
-            requireDonate = !DonatesManager.INSTANCE.canUseLocalFeatures();
-        }
 
         var holder = listView.findViewHolderForAdapterPosition(position);
         if (holder == null || !listView.adapter.isEnabled(holder)) {
-            return;
-        }
-        if (requireDonate && item.id != messageMenuItemsRow) {
-            AndroidUtilities.shakeViewSpring(view);
-            BotWebViewVibrationEffect.APP_ERROR.vibrate();
-            showDonateBulletin();
             return;
         }
 

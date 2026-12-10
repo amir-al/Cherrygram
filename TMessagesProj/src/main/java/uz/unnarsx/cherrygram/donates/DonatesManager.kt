@@ -68,10 +68,10 @@ object DonatesManager {
 
                 awaitAll(donateJob, marketplaceJob, blockedJob, colorsJob, tonRateJob)
 
-                if (!force) showToast("Loaded remote donate list")
+                if (!force) showToast("Loaded remote configuration")
             } catch (e: Exception) {
                 CherrygramLogger.e(e, true)
-                showToast("Error loading donate list, using local cache")
+                showToast("Error loading remote configuration, using local cache")
 
                 if (!fromIntegrityChecker) {
                     loadLocalDonateList(context)
@@ -85,7 +85,7 @@ object DonatesManager {
                     AndroidUtilities.runOnUIThread {
                         try {
                             progressDialog?.dismiss()
-                            NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.cgDonatesLoaded)
+
                         } catch (e: Exception) {
                             CherrygramLogger.e(e, true)
                         }
@@ -97,7 +97,7 @@ object DonatesManager {
             loadLocalDonateListMarketplace(context)
             loadLocalBlockedList(context)
             loadLocalBadgeColors(context, FILE_NAME_BADGE_COLORS)
-            showToast("Loaded local donate list")
+            showToast("Loaded cached configuration")
         }
     }
 
@@ -244,9 +244,6 @@ object DonatesManager {
             return verifiedUserIds.contains(userId)
         }
     }
-
-    // Local capabilities in this fork are independent of verified donor identity.
-    fun canUseLocalFeatures(): Boolean = true
 
     fun didUserDonateForFeature() : Boolean {
         return checkAllDonatedAccounts() || checkAllDonatedAccountsForMarketplace()

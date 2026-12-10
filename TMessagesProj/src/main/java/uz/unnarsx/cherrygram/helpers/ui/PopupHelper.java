@@ -48,8 +48,6 @@ import org.telegram.ui.Stories.recorder.ButtonWithCounterView;
 import java.util.ArrayList;
 import java.util.Set;
 
-import uz.unnarsx.cherrygram.core.ui.CGBulletinCreator;
-import uz.unnarsx.cherrygram.donates.DonatesManager;
 import uz.unnarsx.cherrygram.misc.CherrygramExtras;
 import uz.unnarsx.cherrygram.preferences.ChatsPreferencesEntry;
 
@@ -149,25 +147,14 @@ public class PopupHelper {
                 textCell.getCheckBox().setVisibility(View.INVISIBLE);
             }
 
-            boolean requireDonate = donateLock != null && donateLock.get(a) && !DonatesManager.INSTANCE.canUseLocalFeatures();
-            if (requireDonate) textCell.setCheckBoxIcon(R.drawable.permission_locked);
 
             linearLayout.addView(textCell);
             int finalA = a;
             textCell.setOnClickListener(view -> {
-                if (requireDonate) {
-                    AndroidUtilities.shakeViewSpring(view);
-                    BotWebViewVibrationEffect.APP_ERROR.vibrate();
-                    Bulletin.BulletinWindow.BulletinWindowLayout window = Bulletin.BulletinWindow.make(fragment.getParentActivity());
-                    window.setTouchable(true);
-
-                    CGBulletinCreator.INSTANCE.createRequireDonateBulletin(fragment);
-                } else {
-                    boolean newValue = !prefCheck.get(finalA);
-                    prefCheck.set(finalA, newValue);
-                    textCell.setChecked(newValue);
-                    clickListener.get(finalA).run();
-                }
+                boolean newValue = !prefCheck.get(finalA);
+                prefCheck.set(finalA, newValue);
+                textCell.setChecked(newValue);
+                clickListener.get(finalA).run();
             });
         }
 

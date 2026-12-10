@@ -159,11 +159,9 @@ import uz.unnarsx.cherrygram.core.configs.CherrygramAppearanceConfig;
 import uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig;
 import uz.unnarsx.cherrygram.core.ui.CGBulletinCreator;
 import uz.unnarsx.cherrygram.donates.BadgeHelper;
-import uz.unnarsx.cherrygram.donates.DonatesManager;
 import uz.unnarsx.cherrygram.donates.StarsBadgeDrawable;
 import uz.unnarsx.cherrygram.helpers.ui.MonetHelper;
 import uz.unnarsx.cherrygram.misc.Constants;
-import uz.unnarsx.cherrygram.preferences.CherrygramPreferencesNavigator;
 import uz.unnarsx.cherrygram.preferences.helpers.TelegramSettingsHelper;
 
 public class SettingsActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, ImageUpdater.ImageUpdaterDelegate, MainTabsActivity.TabFragmentDelegate, FactorAnimator.Target {
@@ -1381,20 +1379,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         private void checkCherrygramBadge(TLRPC.User user) {
             if (user == null) return;
 
-            long emojiDocumentId;
-            boolean isCGPremium = false; // cgPremium
-            boolean isDonated = DonatesManager.INSTANCE.didUserDonate(user.id);
-            boolean forceBra = user.id == Constants.Cherrygram_Owner;
-            boolean showParticles = isCGPremium || forceBra || DonatesManager.INSTANCE.didUserDonateForMarketplace(user.id);
-
-            if (isCGPremium && isDonated) {
-                emojiDocumentId = Constants.CHERRY_EMOJI_ID_VERIFIED_BRA;
-            } else if (isCGPremium || isDonated || forceBra) {
-                emojiDocumentId = isCGPremium || forceBra ? Constants.CHERRY_EMOJI_ID_VERIFIED_BRA : Constants.CHERRY_EMOJI_ID_VERIFIED;
-            } else {
-                emojiDocumentId = 0;
-                textView.setRightDrawable2(null);
-            }
+            long emojiDocumentId = BadgeHelper.getCherrygramStatusId(user);
+            boolean showParticles = BadgeHelper.hasCherrygramStatusParticles(user);
+            if (emojiDocumentId == 0) textView.setRightDrawable2(null);
 
             if (emojiDocumentId != 0) {
                 cherrygramStatusDrawable.set(emojiDocumentId, false);
