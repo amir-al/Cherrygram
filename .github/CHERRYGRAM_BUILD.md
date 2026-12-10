@@ -23,3 +23,16 @@ The identical package ID is **not sufficient**: Android also requires the same s
 To run the workflow, enable Actions on the fork if necessary and push to local-features. Download the artifact from the completed run. The workflow excludes the upstream Telegram upload task and does not publish to any external service. No APK is considered built until the workflow has succeeded.
 
 If running a manual workflow from the Actions page, note GitHub requires workflow_dispatch to exist on the default branch. The local-features push trigger works without changing main, when Actions is enabled.
+
+## Automatic compile check
+
+When the release secrets are missing, Actions now uses a CI-only copy of the upstream reproducible-build template, with additional declarations required by the current public source, and a disposable key. This mode checks compilation and APK packaging but deliberately does **not** upload an APK. It is not a usable app configuration. A real release still needs a complete, compatible Extra.kt and your permanent signing key. Never reuse the disposable CI key. The public source also contains private-configuration-dependent account checks; the CI template is not an audited replacement for that configuration.
+
+## Creating your own signing key
+
+Install a JDK (Java 17) on your computer. Run the following in a private local directory (outside the repository):
+
+```bash
+keytool -genkeypair -v -keystore cherrygram-personal.p12 -storetype PKCS12 -alias cherrygram -keyalg RSA -keysize 2048 -validity 10000
+```
+Choose a strong password when prompted. Keep a safe backup of the keystore and password. Use the same keystore for all future updates, and use the same password for both store and key for PKCS12. Encode the file as base64 locally and add it as CHERRYGRAM_KEYSTORE_BASE64 in Actions Secrets, along with the password and alias secrets. Do not upload the keystore to a public repository or artifact.

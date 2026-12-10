@@ -30,7 +30,14 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - name: Check required configuration
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare release or compile-check configuration
+        id: config
         env:
           EXTRA: ${{ secrets.CHERRYGRAM_EXTRA_KT_BASE64 }}
           KEYSTORE: ${{ secrets.CHERRYGRAM_KEYSTORE_BASE64 }}
@@ -40,26 +47,37 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          umask 077
           missing=0
           for name in EXTRA KEYSTORE CHERRYGRAM_STORE_PASSWORD CHERRYGRAM_KEY_ALIAS CHERRYGRAM_KEY_PASSWORD; do
             if [[ -z "${!name}" ]]; then
-              echo "::error::Missing required configuration: $name. See .github/CHERRYGRAM_BUILD.md."
+              echo "::notice::Missing release configuration: $name"
               missing=1
             fi
           done
-          test "$missing" -eq 0
-          umask 077
-          printf '%s' "$EXTRA" | base64 --decode > TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt
-          printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/cherrygram.jks"
-          echo "CHERRYGRAM_KEYSTORE_PATH=$RUNNER_TEMP/cherrygram.jks" >> "$GITHUB_ENV"
+          if [[ "$missing" == 0 ]]; then
+            printf '%s' "$EXTRA" | base64 --decode > TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt
+            printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/cherrygram.jks"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "## Release build with supplied configuration" >> "$GITHUB_STEP_SUMMARY"
+          else
+            cp .github/ci/Extra.compile.kt TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt
+            CHERRYGRAM_STORE_PASSWORD=ci-only-compile-check
+            CHERRYGRAM_KEY_PASSWORD="$CHERRYGRAM_STORE_PASSWORD"
+            CHERRYGRAM_KEY_ALIAS=ci-only
+            keytool -genkeypair -keystore "$RUNNER_TEMP/cherrygram.jks" -storetype PKCS12 -storepass "$CHERRYGRAM_STORE_PASSWORD" -keypass "$CHERRYGRAM_KEY_PASSWORD" -alias "$CHERRYGRAM_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 2 -dname "CN=CI compile check"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "## Compile check only: private configuration is missing" >> "$GITHUB_STEP_SUMMARY"
+            echo "The build uses temporary signing and placeholder application configuration. No installable APK will be published." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          {
+            printf 'CHERRYGRAM_KEYSTORE_PATH=%s\n' "$RUNNER_TEMP/cherrygram.jks"
+            printf 'CHERRYGRAM_STORE_PASSWORD=%s\n' "$CHERRYGRAM_STORE_PASSWORD"
+            printf 'CHERRYGRAM_KEY_ALIAS=%s\n' "$CHERRYGRAM_KEY_ALIAS"
+            printf 'CHERRYGRAM_KEY_PASSWORD=%s\n' "$CHERRYGRAM_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
           cp secrets_for_ci.env.example secrets_for_ci.env
           grep -qx "APP_PACKAGE=$CHERRYGRAM_PACKAGE" gradle.properties
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -79,9 +97,6 @@ jobs:
 
       - name: Assemble standalone release APKs
         env:
-          CHERRYGRAM_STORE_PASSWORD: ${{ secrets.CHERRYGRAM_STORE_PASSWORD }}
-          CHERRYGRAM_KEY_ALIAS: ${{ secrets.CHERRYGRAM_KEY_ALIAS }}
-          CHERRYGRAM_KEY_PASSWORD: ${{ secrets.CHERRYGRAM_KEY_PASSWORD }}
           REQUESTED_VERSION: ${{ inputs.version_code }}
         shell: bash
         run: |
@@ -111,12 +126,18 @@ jobs:
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
 
       - name: Upload APKs
+        if: steps.config.outputs.release == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Cherrygram-standalone-${{ github.run_number }}
           path: dist/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Report compile-check result
+        if: success() && steps.config.outputs.release == 'false'
+        shell: bash
+        run: echo "Compilation and APK package verification succeeded. No APK published because this was a compile check." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove temporary private configuration
         if: always()
