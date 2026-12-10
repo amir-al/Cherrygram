@@ -294,7 +294,7 @@ object CGChatMenuInjector {
     }
 
     fun injectGifts(io: ItemOptions, currentAccount: Int, context: Context) {
-        val available: Boolean = CherrygramAppearanceConfig.marketPlaceDrawerButton && DonatesManager.checkAllDonatedAccountsForMarketplace()
+        val available: Boolean = CherrygramAppearanceConfig.marketPlaceDrawerButton && DonatesManager.canUseLocalFeatures()
 
         io.addGapIf(available)
 

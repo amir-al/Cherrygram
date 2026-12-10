@@ -245,6 +245,9 @@ object DonatesManager {
         }
     }
 
+    // Local capabilities in this fork are independent of verified donor identity.
+    fun canUseLocalFeatures(): Boolean = true
+
     fun didUserDonateForFeature() : Boolean {
         return checkAllDonatedAccounts() || checkAllDonatedAccountsForMarketplace()
     }

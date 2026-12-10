@@ -58,8 +58,8 @@ public class MessageMenuPreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        boolean requireDonate = !DonatesManager.INSTANCE.checkAllDonatedAccountsForMarketplace();
-        boolean requireDonate2 = !DonatesManager.INSTANCE.checkAllDonatedAccounts() && !DonatesManager.INSTANCE.checkAllDonatedAccountsForMarketplace();
+        boolean requireDonate = !DonatesManager.INSTANCE.canUseLocalFeatures();
+        boolean requireDonate2 = !DonatesManager.INSTANCE.canUseLocalFeatures();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             items.add(UItem.asHeader(getString(R.string.AP_Header_Appearance)));
@@ -141,9 +141,9 @@ public class MessageMenuPreferencesEntry extends BaseCGPreferencesEntry {
         boolean requireDonate;
 
         if (item.id == messageMenuItemsCompactViewRow) {
-            requireDonate = !DonatesManager.INSTANCE.checkAllDonatedAccounts() && !DonatesManager.INSTANCE.checkAllDonatedAccountsForMarketplace();
+            requireDonate = !DonatesManager.INSTANCE.canUseLocalFeatures();
         } else {
-            requireDonate = !DonatesManager.INSTANCE.checkAllDonatedAccountsForMarketplace();
+            requireDonate = !DonatesManager.INSTANCE.canUseLocalFeatures();
         }
 
         var holder = listView.findViewHolderForAdapterPosition(position);
