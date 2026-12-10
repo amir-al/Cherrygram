@@ -80,17 +80,17 @@ android {
 
     signingConfigs {
         debug {
-            storeFile file('../Your_Key.jks')
-            storePassword 'Your_Password'
-            keyAlias 'Your_Alias'
-            keyPassword 'Your_Password'
+            storeFile file(System.getenv('CHERRYGRAM_KEYSTORE_PATH') ?: '../Your_Key.jks')
+            storePassword (System.getenv('CHERRYGRAM_STORE_PASSWORD') ?: 'Your_Password')
+            keyAlias (System.getenv('CHERRYGRAM_KEY_ALIAS') ?: 'Your_Alias')
+            keyPassword (System.getenv('CHERRYGRAM_KEY_PASSWORD') ?: 'Your_Password')
         }
 
         release {
-            storeFile file('../Your_Key.jks')
-            storePassword 'Your_Password'
-            keyAlias 'Your_Alias'
-            keyPassword 'Your_Password'
+            storeFile file(System.getenv('CHERRYGRAM_KEYSTORE_PATH') ?: '../Your_Key.jks')
+            storePassword (System.getenv('CHERRYGRAM_STORE_PASSWORD') ?: 'Your_Password')
+            keyAlias (System.getenv('CHERRYGRAM_KEY_ALIAS') ?: 'Your_Alias')
+            keyPassword (System.getenv('CHERRYGRAM_KEY_PASSWORD') ?: 'Your_Password')
         }
     }
 
@@ -414,7 +414,7 @@ tasks.configureEach { task ->
         }
     }
 
-    if (task.name == 'assembleAfatStandalone') {
+    if (task.name == 'assembleAfatStandalone' && System.getenv('GITHUB_ACTIONS') != 'true') {
         if (isWindowsOrMacOS()) {
             sendApk.mustRunAfter copyFiles
             task.finalizedBy 'copyFiles', 'sendApk'
